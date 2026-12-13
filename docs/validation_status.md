@@ -1,78 +1,58 @@
-# Validation status — XRD Expert Analyzer 3.1.0 development
+# Validation status — XRD Expert Analyzer 3.2.0
 
-This record separates automated software checks, calculated crystallographic benchmarks and experimental/instrument validation. Passing software tests does not prove that phase assignments are correct for all experimental samples or instruments.
+This document distinguishes automated software tests from scientific interpretation. The TiO₂/FTO case is a real experimental thin-film scan with supplied reference-card peak data. It is not a certified reference-material measurement and does not validate instrument calibration, quantitative phase fractions or universal phase-identification accuracy.
 
-## Automated software validation
+## Experimental case used for regression
 
-GitHub Actions is configured for Python 3.10, 3.11 and 3.12.
+The former silicon structural-model benchmark has been removed and replaced by an anonymized TiO₂-on-FTO experimental dataset.
 
-- Workflow run #19: all three Python versions passed dependency installation, source compilation and pytest.
-- Workflow run #20: all three Python versions passed dependency installation, source compilation and pytest.
-- The #20 job logs report **8 passed** on each Python version.
-- The CIF integration test executed with pymatgen installed; it was not skipped.
-- The CIF integration test generated reflections from the existing silicon teaching CIF.
+Included fixtures:
 
-The silicon SRM 640g structural benchmark and its additional Bragg-position assertions were committed after run #20. A new workflow run must pass on all three Python versions before those newly added tests are marked as CI-verified.
+- `examples/data/tio2_fto_experimental.xy`: converted, un-smoothed two-column experimental scan derived from the user's Bruker RAW4 measurement. Acquisition identity fields are not included in this XY fixture.
+- `examples/reference/tio2_fto_reference_peaks.csv`: reflection positions transcribed from the supplied reference cards, with phase roles explicitly marked.
+- The original RAW4 binary and the full RTF/PDF reference-card files are not published in this repository. A small generated RAW4 fixture is constructed in the tests to exercise the importer without publishing the original acquisition file.
 
-## Calculated crystallographic benchmark: silicon
+The supplied measurement metadata were: single locked-coupled scan; 2θ start 20.000°; step 0.0199305°; 3513 points; end approximately 89.9959°; recorded used wavelength 1.5406 Å; Kα1 1.5406 Å; Kα2 1.54439 Å; Kα2/Kα1 ratio 0.5; generator 40 kV and 40 mA; step time approximately 187.002 ms. The software reads wavelength from RAW4 metadata unless the user explicitly overrides it. The XY fixture does not embed personal/site/date metadata.
 
-A separate fixture, `examples/cif/silicon_srm640g_model.cif`, was added to check a diamond-cubic silicon structural model and calculated Cu Kα Bragg positions.
+### Reference data
 
-The model uses the NIST SRM 640g certified lattice parameter at 22.5 °C:
+The test reference table contains these supplied phase groups:
 
-- a = 0.5431109 nm = 5.431109 Å.
-- Expanded uncertainty: ±0.0000080 nm (k = 2).
-- Space group: Fd-3m (No. 227).
-- Benchmark wavelength used in the regression test: 1.5406 Å (explicitly a nominal Cu Kα demonstration wavelength).
+- SnO₂ (FTO substrate), PDF 00-041-1445 — role `substrate`.
+- Anatase TiO₂, PDF 00-021-1272 — role `coating`.
+- Rutile TiO₂, PDF 00-021-1276 — role `coating`.
 
-For the stated model and wavelength, the first five expected allowed reflections in the test range are approximately:
+These are positional reference data supplied for qualitative screening. They are not raw database files, certified reference materials or complete CIF structural models. Card peak positions depend on the stated card and radiation convention; the software does not infer or correct a systematic zero shift from these matches.
 
-| hkl | Calculated 2θ (degrees) |
-|---|---:|
-| 111 | 28.44152 |
-| 220 | 47.30129 |
-| 311 | 56.12059 |
-| 400 | 69.12770 |
-| 331 | 76.37360 |
+## Implemented validation and regression checks
 
-These are Bragg-law calculations from the certified lattice parameter and nominal wavelength, not observed positions measured by NIST. The CIF is a project benchmark model, not a NIST-issued CIF. The test validates symmetry expansion and calculated peak positions; it does not validate diffractometer zero shift, instrument profile, line shape or quantitative phase analysis.
+The new test suite covers:
 
-NIST certificate: [SRM 640g certificate (2024)](https://tsapps.nist.gov/srmext/certificates/640g.pdf). NIST states that SRM 640g is intended for calibration of powder diffraction line position and line shape. Its certified lattice parameter and uncertainty are stated on page 1.
+1. Bragg d-spacing calculation.
+2. XY import, sorting, duplicate-angle aggregation and invalid input rejection.
+3. Synthetic peak detection and CLI output regression.
+4. Pseudo-Voigt fitting with the reference coordinate fixed outside the optimizer parameter vector.
+5. Detection of weaker experimental features in the TiO₂/FTO scan, including features near 48.05° and 54.58°.
+6. Substrate-aware reference matching, including the overlapping SnO₂ (200)/anatase (004) region near 37.8°.
+7. Single-scan Bruker RAW4.00 parsing, wavelength metadata and unsupported-file rejection.
+8. End-to-end CLI analysis from RAW4 input, role-aware reference matching and output generation.
 
-## Existing synthetic software fixtures
+The RAW4 parser intentionally supports only the single-scan RAW4.00 layout verified against the supplied acquisition. It rejects files with multiple or ambiguous scan blocks and unsupported terminal-data layouts rather than guessing. It is not a general parser for every Bruker RAW version or every RAW4 multi-bank variant.
 
-- `examples/data/synthetic_demo.xy`: generated demonstration scan; not experimental data.
-- `examples/reference/synthetic_demo_reference.csv`: illustrative peak positions; not an ICDD/PDF, ICSD or certified reference database record.
-- `examples/cif/silicon_demo.cif`: simplified teaching CIF in P1 symmetry; not a certified or authoritative silicon reference structure.
-- `examples/cif/silicon_srm640g_model.cif`: internally prepared diamond-cubic model using the SRM 640g lattice parameter; calculated reference only, not a measured SRM scan.
+## Scientific interpretation demonstrated by the dataset
 
-## Experimental and instrument validation: outstanding
+The strongest measured reflections around 26.5°, 33.7°, 37.8°, 51.5°, 61.6° and 65.5° are consistent with major SnO₂/FTO substrate contributions. The feature around 25.34° is positionally consistent with anatase (101), and the weaker feature near 48.08° is close to anatase (200). The region near 37.8° contains overlapping SnO₂ (200) and anatase (004) reference positions. These matches are screening evidence only; a blank FTO substrate scan and further independent coating reflections are needed to make stronger phase claims. The current fixture does not establish rutile as a present phase merely because a reference reflection can be matched within tolerance.
 
-The following cannot be truthfully completed from the repository's synthetic files alone:
+## Known limitations and remaining work
 
-1. Acquire or obtain a measured scan from an actual certified reference material (preferably NIST SRM 640g for line position and line shape).
-2. Retain the exact certificate matching the SRM lot/version and document sample handling, measurement temperature and measurement geometry.
-3. Collect the original un-smoothed, un-background-subtracted scan and instrument metadata: instrument make/model, radiation/anode, Kα1/Kα2 treatment or monochromator, wavelength(s), geometry, optics/slits, detector, scan range, step size, counting time, sample holder and specimen preparation.
-4. Obtain the instrument parameter file or sufficient calibration data to derive one. Calibration must match the instrument configuration and measurement geometry.
-5. Calibrate the instrument profile in GSAS-II using the standard, following its powder-diffractometer calibration workflow.
-6. Perform a genuine full Rietveld refinement with the certified silicon structural model and the calibrated instrument profile.
-7. Inspect observed/calculated/difference curves, Bragg markers, Rp, Rwp, Rexp, goodness-of-fit/chi-square, parameter uncertainties/correlations, constraints and physical plausibility.
-8. Compare refined lattice parameter with the certificate at the correct temperature, with a justified uncertainty budget and wavelength convention.
-9. Repeat on an independent standard scan or another independently measured sample and archive the complete GSAS-II project, logs, instrument files and processing history.
+- Peak detection is more sensitive to weak peaks than the former global threshold, but it can return noise-related candidates. Review local signal-to-noise, fit quality and repeatability before assigning phases.
+- Pseudo-Voigt fitting is now executable; weak or overlapping peaks may still have low fit quality. The output marks fits as low quality when the fit statistic or width bound is inadequate.
+- Substrate-aware matching depends on the user-provided `role` column or CLI phase-role overrides. It does not automatically learn the substrate composition or subtract a blank-substrate pattern.
+- The RAW4 reader supports the verified single-scan RAW4.00 layout only. Multiscan, multibank and other RAW formats remain unsupported.
+- The reference-card data are qualitative peak lists, not CIF structures. CIF-based full-pattern screening remains a separate experimental feature and is not validated by this TiO₂ case.
+- No instrument-profile calibration, Scherrer size validation, quantitative phase analysis or full GSAS-II/FullProf Rietveld refinement has been completed.
+- This experimental dataset is one thin-film/FTO case. Independent samples, blank substrates, additional phases and certified standards are required before broad experimental validation can be claimed.
 
-## Acceptance criteria
+## Acceptance boundary
 
-- Calculated reflection positions agree with independent Bragg-law calculations within numerical tolerance.
-- Experimental peak positions and refined lattice parameter are consistent with the certified value within a justified uncertainty budget after accounting for temperature and wavelength conventions.
-- The calibrated instrument profile is physically plausible and appropriate to the instrument configuration.
-- Full GSAS-II refinement converges without unphysical parameter values or unexplained systematic residuals.
-- Reported Rietveld metrics are taken from a genuine refinement and are not confused with the CIF screening residual score.
-- Any quantitative phase fractions use a validated quantitative phase-analysis method; raw screening scale factors are not reported as weight or volume fractions.
-
-## Important software boundaries
-
-- Positional peak matching is screening evidence, not definitive phase identification.
-- The CIF-derived profile fit is a simplified screening utility, not full Rietveld refinement. Its residual score is not Rwp, and its scale factors are not weight or volume fractions.
-- The optional Gaussian instrumental-width subtraction in the core script is an approximation; defensible size analysis requires an appropriate standard and compatible profile model.
-- GSAS-II refinement has not yet been executed for this repository using a measured certified-standard scan.
-- No measured certified-standard validation has yet been completed for this repository.
+A passing GitHub Actions matrix establishes that the implemented tests run on the supported Python versions. It does not establish that every phase assignment is correct. Scientific claims must remain proportional to the evidence and explicitly account for substrate peaks, overlap, reference uncertainty, wavelength convention, sample displacement and instrumental effects.
