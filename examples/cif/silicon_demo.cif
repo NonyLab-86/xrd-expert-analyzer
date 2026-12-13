@@ -1,0 +1,27 @@
+data_silicon_demo
+_audit_creation_method 'Synthetic teaching example; structure model for software testing only'
+_chemical_name_common 'Silicon diamond-cubic demonstration structure represented in P1'
+_chemical_formula_sum 'Si8'
+_cell_length_a 5.431
+_cell_length_b 5.431
+_cell_length_c 5.431
+_cell_angle_alpha 90
+_cell_angle_beta 90
+_cell_angle_gamma 90
+_space_group_name_H-M_alt 'P 1'
+_space_group_IT_number 1
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_occupancy
+Si1 Si 0.00000 0.00000 0.00000 1.0
+Si2 Si 0.00000 0.50000 0.50000 1.0
+Si3 Si 0.50000 0.00000 0.50000 1.0
+Si4 Si 0.50000 0.50000 0.00000 1.0
+Si5 Si 0.25000 0.25000 0.25000 1.0
+Si6 Si 0.25000 0.75000 0.75000 1.0
+Si7 Si 0.75000 0.25000 0.75000 1.0
+Si8 Si 0.75000 0.75000 0.25000 1.0
