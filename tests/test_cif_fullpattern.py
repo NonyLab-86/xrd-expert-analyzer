@@ -3,7 +3,9 @@ import sys
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-pytest.importorskip("pymatgen")
+pytest.importorskip("pymatgen.core")
+pytest.importorskip("pymatgen.symmetry.groups")
+pytest.importorskip("pymatgen.analysis.diffraction.xrd")
 sys.path.insert(0, str(ROOT / "src"))
 from cif_fullpattern import cif_pattern
 
