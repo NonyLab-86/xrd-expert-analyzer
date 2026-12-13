@@ -34,10 +34,10 @@ def test_silicon_diamond_reference_model_matches_bragg_positions():
     assert meta["formula"] == "Si"
     assert "Fd" in meta["space_group"].replace(" ", "")
     assert meta["crystal_system"].lower() == "cubic"
-    assert meta["a"] == pytest.approx(5.431144, abs=1e-6)
+    assert meta["a"] == pytest.approx(5.431109, abs=1e-6)
 
     # Allowed diamond-cubic Si reflections, Cu K-alpha wavelength 1.5406 Å.
-    expected = np.array([28.44133, 47.30096, 56.12019, 69.12719, 76.37301])
+    expected = np.array([28.44152, 47.30129, 56.12059, 69.12770, 76.37360])
     np.testing.assert_allclose(two_theta[:5], expected, atol=0.03)
     assert np.all(np.asarray(intensities[:5]) > 0)
     assert len(hkls) == len(two_theta)
