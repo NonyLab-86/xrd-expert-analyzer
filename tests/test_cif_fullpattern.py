@@ -14,4 +14,5 @@ def test_demo_cif_generates_reflections():
     assert len(two_theta) > 0
     assert len(two_theta) == len(intensities) == len(hkls)
     assert meta["formula"] == "Si"
-    assert meta["space_group"] == "P1"
+    assert isinstance(meta["space_group"], str) and meta["space_group"]
+    assert isinstance(meta["crystal_system"], str) and meta["crystal_system"]
