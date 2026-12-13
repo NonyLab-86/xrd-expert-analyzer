@@ -12,10 +12,14 @@ from scipy.optimize import least_squares, nnls
 
 try:
     from pymatgen.core import Structure
-    from pymatgen.core.groups import SpaceGroup
+    from pymatgen.symmetry.groups import SpaceGroup
     from pymatgen.analysis.diffraction.xrd import XRDCalculator
+    _PYMATGEN_IMPORT_ERROR = None
 except ImportError as exc:
-    raise SystemExit("CIF functions require pymatgen. Install with: pip install pymatgen") from exc
+    # Keep this module importable so the core XRD tools and test collection
+    # remain usable when the optional CIF dependency is unavailable.
+    Structure = SpaceGroup = XRDCalculator = None
+    _PYMATGEN_IMPORT_ERROR = exc
 
 
 def read_xy(path):
@@ -34,6 +38,11 @@ def read_xy(path):
 
 
 def cif_pattern(cif, wavelength, tmin, tmax):
+    if _PYMATGEN_IMPORT_ERROR is not None:
+        raise ImportError(
+            "CIF pattern generation requires a compatible pymatgen installation. "
+            "Install the project dependencies with: pip install -r requirements.txt"
+        ) from _PYMATGEN_IMPORT_ERROR
     structure=Structure.from_file(str(cif))
     pat=XRDCalculator(wavelength=wavelength).get_pattern(structure, two_theta_range=(tmin,tmax))
     meta={'cif':str(cif),'formula':structure.composition.reduced_formula,
