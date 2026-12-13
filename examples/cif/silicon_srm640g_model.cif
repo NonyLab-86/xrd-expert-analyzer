@@ -3,7 +3,7 @@ _audit_creation_method 'XRD Expert Analyzer benchmark fixture; calculated struct
 _audit_description 'Diamond-cubic silicon model using the NIST SRM 640g certified lattice parameter at 22.5 C. This is not an experimental SRM diffraction scan or a NIST-supplied CIF.'
 _chemical_name_common 'Silicon, diamond cubic'
 _chemical_formula_sum 'Si'
-_cell_length_a 5.431144
+_cell_length_a 5.431109
 _cell_length_b 5.431144
 _cell_length_c 5.431144
 _cell_angle_alpha 90
@@ -18,4 +18,4 @@ _atom_site_fract_x
 _atom_site_fract_y
 _atom_site_fract_z
 _atom_site_occupancy
-Si1 Si 0.000000 0.000000 0.000000 1.0
+Si1 Si 0.125000 0.125000 0.125000 1.0
