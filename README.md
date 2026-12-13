@@ -1,52 +1,48 @@
 # XRD Expert Analyzer
 
-**XRD Expert Analyzer** is a general-purpose X-ray diffraction (XRD) analysis toolkit and agent workflow, with a specialization in semiconductor thin films and other crystalline materials. It combines qualitative phase-identification support, peak analysis, crystallographic calculations, CIF-derived reference-pattern screening, and preparation guidance for full-pattern Rietveld refinement.
+**XRD Expert Analyzer** is a general-purpose X-ray diffraction analysis toolkit and agent workflow, specialized for semiconductor thin films and other crystalline materials. It provides peak detection and fitting, Bragg d-spacing calculations, positional reference matching, substrate-aware screening and preparation guidance for full-pattern refinement.
 
 The intended application scope includes powders, bulk polycrystals, thin films, coatings, nanomaterials, semiconductors, ceramics, metals, minerals, catalysts, battery materials and multiphase systems.
 
-> **Scientific-use statement:** This repository is in active v3.1.0 development. The included Python tools support peak analysis and exploratory CIF-based pattern screening. They are not a fully experimentally validated phase-identification system, a certified quantitative phase-analysis package, or a full Rietveld refinement engine. See [Validation status](docs/validation_status.md).
+> **Scientific-use statement:** This repository is under active v3.2.0 development. The TiO₂/FTO experimental dataset provides one real thin-film regression case. The software is not a universally experimentally validated phase-identification system, certified quantitative phase-analysis package or full Rietveld refinement engine. See [Validation status](docs/validation_status.md).
 
 ## Current development status
 
 ### Implemented
 
-- General-purpose XRD analysis workflow and agent instructions, including a focus on semiconductor thin films.
-- Pattern reading, peak detection and fitting, Bragg d-spacing calculations, positional reference matching and selected lattice-metric calculations.
-- CIF-derived calculated-pattern screening and candidate ranking using `pymatgen`.
-- Exploratory multiphase profile-mixture screening, with explicit warnings that its scores and scale factors are not Rietveld metrics or quantitative phase fractions.
-- A diamond-cubic silicon crystallographic regression fixture using the NIST SRM 640g certified lattice parameter, with calculated Bragg-position checks. This is a model-based benchmark, not a measured SRM scan.
-- GSAS-II workflow documentation for carrying out genuine full-pattern Rietveld refinement.
-- Synthetic teaching fixtures and automated regression/smoke tests.
+- Pattern reading from two-column XY/CSV/TXT and a restricted single-scan Bruker RAW4.00 layout.
+- RAW4 metadata extraction, including the recorded used wavelength and Kα1/Kα2 values; an explicit CLI wavelength overrides the recorded value.
+- Adaptive peak detection intended to retain weaker reflections in patterns dominated by intense substrate peaks.
+- Pseudo-Voigt peak fitting with the fixed reference coordinate removed from the optimizer parameter vector.
+- Bragg d-spacing calculations, positional reference matching and selected lattice-metric calculations.
+- Substrate/coating role-aware matching using a `role` field in the reference CSV or CLI phase-role overrides.
+- Experimental TiO₂/FTO regression data and supplied SnO₂/anatase/rutile reference peak lists, with anonymized derived scan data.
 - GitHub Actions workflow configured for Python 3.10, 3.11 and 3.12.
 - MIT open-source licence.
 
-### Current test status
+### Important boundaries
 
-The GitHub Actions matrix passed on Python 3.10, 3.11 and 3.12 in runs [#19](https://github.com/NonyLab-86/xrd-expert-analyzer/actions/runs/49135932784) and [#20](https://github.com/NonyLab-86/xrd-expert-analyzer/actions/runs/49135935225). The logs show **8 passed** on each version. The CIF integration test executed with the installed `pymatgen` diffraction module; it did not merely skip.
-
-The silicon structural benchmark has been added after those runs and therefore requires a fresh CI run before its new assertions can be described as passing. Check the [GitHub Actions runs](https://github.com/NonyLab-86/xrd-expert-analyzer/actions) for the latest result.
-
-### Scientific validation status
-
-The silicon benchmark uses the NIST SRM 640g certified lattice parameter, a = 0.5431109 nm at 22.5 °C (expanded uncertainty ±0.0000080 nm, k = 2). The CIF is an internally prepared symmetry model for calculated peak-position regression. It is explicitly **not** a NIST-supplied CIF or an experimental SRM 640g diffractogram.
-
-No measured certified-standard scan, instrument-profile calibration, or genuine GSAS-II refinement has yet been completed for this repository. Those steps require the actual standard measurement, certificate, instrument metadata and instrument-profile data. See [Validation status](docs/validation_status.md) and [GSAS-II hand-off](docs/rietveld_refinement_gsasii.md).
+- The Bruker reader supports only the single-scan RAW4.00 layout exercised by the regression fixture. It does not claim support for all Bruker RAW versions, multiscan or multibank files.
+- The included TiO₂/FTO measurement is an experimental sample, not a certified reference standard. It tests data handling and analysis behavior; it does not calibrate the instrument.
+- Reference matching is positional screening. Role labels help distinguish substrate and coating candidates but do not prove phase identity or automatically subtract the substrate pattern.
+- The supplied reference-card peak lists are not complete CIF structures.
+- The CIF-derived screening utility remains separate and is not experimentally validated by the TiO₂/FTO case.
+- No quantitative phase fractions, validated crystallite sizes or full Rietveld metrics are produced by the core workflow.
 
 ## Repository structure
 
-- `src/xrd_analysis.py` — core pattern analysis, including peak detection/fitting, d-spacing, reference-position matching and selected lattice-metric calculations.
-- `src/cif_fullpattern.py` — CIF-derived calculated-pattern screening and exploratory profile-mixture comparison; requires a working `pymatgen` diffraction installation.
-- `docs/agent_instructions.md` — full XRD Expert agent instructions, analytical workflow, output templates and scientific validation rules.
+- `src/xrd_analysis.py` — XY and restricted RAW4.00 import, adaptive peak detection, pseudo-Voigt fitting, d-spacing and role-aware reference matching.
+- `src/cif_fullpattern.py` — CIF-derived calculated-pattern screening and exploratory profile-mixture comparison; not full Rietveld refinement.
+- `docs/agent_instructions.md` — XRD Expert agent workflow and scientific validation rules.
 - `docs/installation_and_usage.md` — installation guidance and example commands.
-- `docs/rietveld_refinement_gsasii.md` — workflow guidance and data requirements for genuine Rietveld refinement in GSAS-II.
-- `docs/validation_status.md` — software checks completed, CI status, scientific benchmarks, outstanding experimental validation and limitations.
+- `docs/rietveld_refinement_gsasii.md` — workflow guidance for genuine full-pattern Rietveld refinement.
+- `docs/validation_status.md` — TiO₂/FTO validation case, tests, interpretation and limitations.
 - `tests/` — automated regression and smoke tests.
-- `examples/` — synthetic demonstration data and crystallographic model fixtures; these are not measured certified-reference scans.
+- `examples/data/` — synthetic test data and anonymized experimental TiO₂/FTO scan.
+- `examples/reference/` — synthetic and TiO₂/FTO reference peak tables.
 - `.github/workflows/tests.yml` — GitHub Actions matrix for Python 3.10–3.12.
 
 ## Installation
-
-Use a supported Python environment and install the development requirements:
 
 ```bash
 python -m venv .venv
@@ -63,27 +59,28 @@ python -m pip install -r requirements-dev.txt
 
 ## Quick start
 
-Run the core analysis on the synthetic demonstration scan:
+Analyze the included TiO₂/FTO experimental XY fixture:
 
 ```bash
-python src/xrd_analysis.py examples/data/synthetic_demo.xy \
+python src/xrd_analysis.py examples/data/tio2_fto_experimental.xy \
   --wavelength 1.5406 \
-  --reference-csv examples/reference/synthetic_demo_reference.csv \
+  --reference-csv examples/reference/tio2_fto_reference_peaks.csv \
+  --substrate-phase SnO2_FTO \
+  --coating-phase Anatase --coating-phase Rutile \
+  --outdir tio2_results
+```
+
+Analyze a supported single-scan Bruker RAW4.00 file (the recorded wavelength is used automatically unless overridden):
+
+```bash
+python src/xrd_analysis.py measurement.raw \
+  --reference-csv examples/reference/tio2_fto_reference_peaks.csv \
+  --substrate-phase SnO2_FTO \
+  --coating-phase Anatase --coating-phase Rutile \
   --outdir xrd_results
 ```
 
-Run CIF candidate screening:
-
-```bash
-python src/cif_fullpattern.py examples/data/synthetic_demo.xy \
-  --cif-dir examples/cif \
-  --wavelength 1.5406 \
-  --outdir cif_xrd_results
-```
-
-The wavelength value above is a demonstration setting only. Use the radiation source and wavelength appropriate to the actual diffractometer and measurement.
-
-Run the automated tests:
+Run tests:
 
 ```bash
 python -m pytest -q
@@ -91,18 +88,12 @@ python -m pytest -q
 
 ## Scientific scope and limitations
 
-- Peak-position matches are screening evidence, not definitive phase identification.
-- Phase assignments should be supported by multiple reflections and consideration of competing phases, peak overlap, substrate/sample-holder signals, preferred orientation, crystallite-size and strain broadening, sample displacement and zero shift.
-- CIF-derived patterns depend on the correctness of the CIF, symmetry interpretation, radiation wavelength and measurement assumptions.
-- The CIF fitting utility uses a simplified profile and background model. Its normalized residual score is **not** a Rietveld `Rwp`, and its scale factors are **not** weight or volume fractions.
-- The current core-script instrumental-broadening subtraction is an approximation. Defensible crystallite-size analysis requires an appropriate instrumental standard and profile model.
-- Quantitative phase analysis and publication-grade Rietveld refinement require a validated structural and instrumental model and a dedicated package such as GSAS-II or FullProf.
-
-Synthetic test fixtures and calculated CIF patterns are for software regression and demonstration only. They must not be presented as experimental evidence of phase identity, instrument calibration, phase purity or material performance.
-
-## Contributing
-
-Bug reports, reproducible software examples, tests and documentation improvements are welcome. Please include the Python version, dependency versions, a minimal reproducible example and the exact error message. Do not upload confidential or unpublished experimental data without permission.
+- Multiple reflections and competing phases must be considered; a single positional match is not definitive identification.
+- Thin-film patterns must be interpreted with substrate/sample-holder contributions, peak overlap, preferred orientation, sample displacement, zero shift, and instrument broadening in mind.
+- Adaptive detection may identify noise-related local maxima; inspect prominence, signal-to-noise and fit quality.
+- The CIF fitting utility uses a simplified profile and background model. Its normalized residual score is not Rietveld `Rwp`, and its scale factors are not weight or volume fractions.
+- The optional instrumental-width subtraction in the core script is an approximation. Defensible crystallite-size analysis requires a suitable instrumental standard and profile model.
+- Quantitative phase analysis and publication-grade Rietveld refinement require a validated structural/instrumental model and a dedicated package such as GSAS-II or FullProf.
 
 ## Licence
 
