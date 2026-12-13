@@ -12,6 +12,7 @@ from scipy.optimize import least_squares, nnls
 
 try:
     from pymatgen.core import Structure
+    from pymatgen.core.groups import SpaceGroup
     from pymatgen.analysis.diffraction.xrd import XRDCalculator
 except ImportError as exc:
     raise SystemExit("CIF functions require pymatgen. Install with: pip install pymatgen") from exc
@@ -36,7 +37,7 @@ def cif_pattern(cif, wavelength, tmin, tmax):
     structure=Structure.from_file(str(cif))
     pat=XRDCalculator(wavelength=wavelength).get_pattern(structure, two_theta_range=(tmin,tmax))
     meta={'cif':str(cif),'formula':structure.composition.reduced_formula,
-          'space_group':structure.get_space_group_info()[0], 'crystal_system':structure.lattice.crystal_system,
+          'space_group':structure.get_space_group_info()[0], 'crystal_system':SpaceGroup(structure.get_space_group_info()[0]).crystal_system,
           'a':float(structure.lattice.a),'b':float(structure.lattice.b),'c':float(structure.lattice.c),
           'alpha':float(structure.lattice.alpha),'beta':float(structure.lattice.beta),'gamma':float(structure.lattice.gamma)}
     return np.asarray(pat.x,float), np.asarray(pat.y,float), list(pat.hkls), meta
