@@ -10,6 +10,8 @@
 - Clarified general-purpose material scope and scientific boundaries in the README.
 - No claim of certified-standard validation or full Rietveld validation is introduced by this release.
 
+- Added the MIT License.
+
 ## 3.0.2
 
 - General-purpose scope across crystalline materials and sample types.
