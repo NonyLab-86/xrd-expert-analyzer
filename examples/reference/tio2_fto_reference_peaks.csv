@@ -6,14 +6,14 @@ SnO2_FTO,38.969,111,4,00-041-1445,substrate
 SnO2_FTO,42.635,210,1,00-041-1445,substrate
 SnO2_FTO,51.781,211,57,00-041-1445,substrate
 SnO2_FTO,54.759,220,14,00-041-1445,substrate
-SnO2_FTO,57.82,2,6,00-041-1445,substrate
+SnO2_FTO,57.82,002,6,00-041-1445,substrate
 SnO2_FTO,61.872,310,11,00-041-1445,substrate
 SnO2_FTO,62.591,221,1,00-041-1445,substrate
 SnO2_FTO,64.719,112,12,00-041-1445,substrate
 SnO2_FTO,65.939,301,14,00-041-1445,substrate
 Anatase,25.281,101,100,00-021-1272,coating
 Anatase,36.947,103,10,00-021-1272,coating
-Anatase,37.801,4,20,00-021-1272,coating
+Anatase,37.801,004,20,00-021-1272,coating
 Anatase,38.576,112,10,00-021-1272,coating
 Anatase,48.05,200,35,00-021-1272,coating
 Anatase,53.891,105,20,00-021-1272,coating
@@ -29,7 +29,7 @@ Rutile,41.226,111,25,00-021-1276,coating
 Rutile,44.052,210,10,00-021-1276,coating
 Rutile,54.323,211,60,00-021-1276,coating
 Rutile,56.642,220,20,00-021-1276,coating
-Rutile,62.742,2,10,00-021-1276,coating
+Rutile,62.742,002,10,00-021-1276,coating
 Rutile,64.04,310,10,00-021-1276,coating
 Rutile,65.48,221,2,00-021-1276,coating
 Rutile,69.01,301,20,00-021-1276,coating

@@ -138,7 +138,7 @@ def fit_one(x, y, idx, halfwin):
                 'fit_eta_lorentzian': float(popt[3]), 'fit_center_se_deg': float(perr[1]),
                 'fit_fwhm_se_deg': float(perr[2]), 'fit_rmse': rmse,
                 'fit_r2': float(1 - np.sum(resid**2) / max(np.sum((yy-yy.mean())**2), 1e-20)),
-                'fit_x': xx, 'fit_y': pred}
+                'fit_x': xx, 'fit_y': pred, 'fit_at_upper_width_bound': bool(np.isclose(popt[2], upper[2], rtol=1e-3, atol=dx*1e-3)), 'fit_at_center_bound': bool(np.isclose(popt[1], lower[1], atol=dx*1e-3) or np.isclose(popt[1], upper[1], atol=dx*1e-3))}
     except (RuntimeError, ValueError, FloatingPointError):
         return None
 
@@ -258,12 +258,16 @@ def main():
     rows, fits = [], []
     for j, i in enumerate(ids):
         fit = fit_one(x, y, int(i), win)
-        center = float(fit['fit_center']) if fit else float(x[i])
-        fwhm = float(fit['fit_fwhm_deg']) if fit else float(widths[j])
+        fit_accepted = bool(fit and fit['fit_r2'] >= 0.80 and fit['fit_fwhm_deg'] < args.fit_window * 0.95 and not fit.get('fit_at_upper_width_bound', False) and not fit.get('fit_at_center_bound', False))
+        center = float(fit['fit_center']) if fit_accepted else float(x[i])
+        fwhm = float(fit['fit_fwhm_deg']) if fit_accepted else float(widths[j])
         rows.append({'peak_id': j+1, 'two_theta': center, 'detected_max_two_theta': float(x[i]),
                      'intensity_raw': float(y[i]), 'prominence': float(props['prominences'][j]),
                      'fwhm_observed_deg': fwhm, 'd_angstrom': float(bragg_d(center, wavelength)),
-                     'fit_status': ('pseudo-Voigt fit' if fit and fit['fit_r2'] >= 0.80 and fit['fit_fwhm_deg'] < args.fit_window * 0.95 else ('fit attempted; low quality' if fit else 'detected; fit unavailable')),
+                     'fit_status': ('pseudo-Voigt fit accepted' if fit_accepted else ('fit attempted; low quality; detected maximum used' if fit else 'detected; fit unavailable; detected maximum used')),
+                     'fit_center_used_for_matching': bool(fit_accepted),
+                     'fit_at_upper_width_bound': bool(fit.get('fit_at_upper_width_bound', False)) if fit else False,
+                     'fit_at_center_bound': bool(fit.get('fit_at_center_bound', False)) if fit else False,
                      'fit_r2': fit['fit_r2'] if fit else np.nan, 'fit_rmse': fit['fit_rmse'] if fit else np.nan})
         if fit:
             fits.append((fit['fit_x'], fit['fit_y']))
@@ -304,7 +308,7 @@ def main():
     summary = {'input': pathlib.Path(args.data).name, 'metadata': metadata,
                'n_points': len(x), 'two_theta_range': [float(x.min()), float(x.max())],
                'median_step_deg': dx, 'wavelength_angstrom': wavelength,
-               'detected_peak_count': len(peaks), 'fitted_peak_count': int((peaks.fit_status == 'pseudo-Voigt fit').sum()) if len(peaks) else 0,
+               'detected_peak_count': len(peaks), 'fitted_peak_count': int((peaks.fit_status == 'pseudo-Voigt fit accepted').sum()) if len(peaks) else 0,
                'reference_matches': len(matches), 'limitations': [
                    'Reference matches are positional screening only.',
                    'Substrate/coating labels are supplied by the reference CSV or CLI and do not prove phase identity.',

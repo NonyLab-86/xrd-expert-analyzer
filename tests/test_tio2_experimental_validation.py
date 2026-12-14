@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import xrd_analysis as xa
 
-DATA = ROOT / "examples/data/tio2_fto_experimental.xy"
+DATA = ROOT / "examples/data/tio2_fto_experimental_full.xy"
 REF = ROOT / "examples/reference/tio2_fto_reference_peaks.csv"
 
 
@@ -71,6 +71,14 @@ def test_pseudovoigt_fit_runs_with_fixed_reference_coordinate():
     assert fit["fit_r2"] > 0.99
 
 
+def test_full_resolution_benchmark_has_expected_sampling():
+    x, y = xa.load_xy(DATA)
+    assert len(x) == 3513
+    assert np.median(np.diff(x)) == pytest.approx(0.019931, abs=2e-6)
+    assert x[0] == pytest.approx(20.0)
+    assert x[-1] == pytest.approx(89.995916, abs=2e-6)
+
+
 def test_adaptive_detection_recovers_weaker_tio2_fto_features():
     x, y = xa.load_xy(DATA)
     ids, props, widths, baseline = xa.detect(x, y)
@@ -80,6 +88,16 @@ def test_adaptive_detection_recovers_weaker_tio2_fto_features():
     assert len(ids) < 60  # avoids the excessive noise-triggered detections of an overly permissive threshold
     assert len(widths) == len(ids)
     assert baseline.shape == y.shape
+
+
+def test_fit_reports_boundary_diagnostics():
+    x = np.linspace(20, 30, 501)
+    y = 100 + 500*np.exp(-4*np.log(2)*((x-25.35)/0.22)**2)
+    idx = int(np.argmax(y))
+    fit = xa.fit_one(x, y, idx, 25)
+    assert fit is not None
+    assert "fit_at_upper_width_bound" in fit
+    assert "fit_at_center_bound" in fit
 
 
 def test_substrate_aware_matching_flags_overlapping_substrate_and_coating():
